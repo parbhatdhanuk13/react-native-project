@@ -1,0 +1,1 @@
+npx create-expo-app@latest MyProjectName --template blank-typescript
