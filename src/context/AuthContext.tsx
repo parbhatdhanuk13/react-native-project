@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import api from '../../api';
+import api from '../api/api';
 
 type AuthContextType = {
   isLoggedIn: boolean;

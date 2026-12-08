@@ -4,7 +4,7 @@ import {
   TouchableOpacity, Alert, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import api from '../../api';
+import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 
 const SERVER_URL = `${process.env.EXPO_PUBLIC_BASE_URL}`; // For image display
