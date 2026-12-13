@@ -26,7 +26,7 @@ export default function CartScreen({ navigation }: any) {
 
       <FlatList
         data={cart.items}
-        keyExtractor={(i) => i.code}
+        keyExtractor={(p,index) => `${p.code}-${index}`}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
         renderItem={({ item }) => (

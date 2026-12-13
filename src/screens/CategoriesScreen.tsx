@@ -63,7 +63,10 @@ function ChildRow({
         </Text>
       </View>
 
-      <Text className="text-red-600 text-3xl font-light pr-1" style={{ marginTop: -3 }}>
+      <Text
+        className="text-red-600 text-3xl font-light pr-1"
+        style={{ marginTop: -3 }}
+      >
         ›
       </Text>
     </Pressable>
@@ -130,7 +133,10 @@ function ProductCard({
           }}
         >
           <View className="w-6 h-6 rounded-full bg-white/25 items-center justify-center mr-2">
-            <Text className="text-white font-bold text-base" style={{ marginTop: -1 }}>
+            <Text
+              className="text-white font-bold text-base"
+              style={{ marginTop: -1 }}
+            >
               +
             </Text>
           </View>
@@ -156,7 +162,9 @@ export default function CategoryScreen({ route, navigation }: any) {
       if (!res.data.success) throw new Error(res.data.message ?? "Failed");
       setData(res.data.data);
     } catch (e: any) {
-      setError(e?.response?.data?.message || e?.message || "Something went wrong");
+      setError(
+        e?.response?.data?.message || e?.message || "Something went wrong",
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -194,7 +202,9 @@ export default function CategoryScreen({ route, navigation }: any) {
         <Text className="text-zinc-900 text-xl font-extrabold mb-2">
           Something went wrong
         </Text>
-        <Text className="text-zinc-500 text-center leading-6 mb-6">{error}</Text>
+        <Text className="text-zinc-500 text-center leading-6 mb-6">
+          {error}
+        </Text>
         <Pressable
           onPress={() => {
             setLoading(true);
@@ -229,9 +239,18 @@ export default function CategoryScreen({ route, navigation }: any) {
             accessibilityRole="button"
             accessibilityLabel="Go back"
             className="w-11 h-11 rounded-full items-center justify-center bg-white active:bg-zinc-50"
-            style={{ shadowColor: "#18181b", shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}
+            style={{
+              shadowColor: "#18181b",
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              shadowOffset: { width: 0, height: 3 },
+              elevation: 2,
+            }}
           >
-            <Text className="text-zinc-800 font-bold text-xl" style={{ marginTop: -2 }}>
+            <Text
+              className="text-zinc-800 font-bold text-xl"
+              style={{ marginTop: -2 }}
+            >
               ‹
             </Text>
           </Pressable>
@@ -247,7 +266,9 @@ export default function CategoryScreen({ route, navigation }: any) {
         >
           <Text className="text-white font-bold text-base mr-2">Cart</Text>
           <View className="min-w-[24px] h-6 px-1.5 rounded-full bg-red-600 items-center justify-center">
-            <Text className="text-white text-xs font-extrabold">{cart.count}</Text>
+            <Text className="text-white text-xs font-extrabold">
+              {cart.count}
+            </Text>
           </View>
         </Pressable>
       </View>
@@ -255,8 +276,10 @@ export default function CategoryScreen({ route, navigation }: any) {
       <FlatList
         data={rows}
         showsVerticalScrollIndicator={false}
-        keyExtractor={(row) =>
-          row.type === "child" ? `c-${row.data.id}` : `p-${row.data.code}`
+        keyExtractor={(row, index) =>
+          row.type === "child"
+            ? `c-${row.data.id}-${index}`
+            : `p-${row.data.code}-${index}`
         }
         ListHeaderComponent={
           <View className="pt-3 pb-5">
@@ -268,7 +291,8 @@ export default function CategoryScreen({ route, navigation }: any) {
               {title}
             </Text>
             <Text className="text-sm text-zinc-500 mt-1.5">
-              {data.children.length > 0 && `${data.children.length} subcategories`}
+              {data.children.length > 0 &&
+                `${data.children.length} subcategories`}
               {data.children.length > 0 && data.products.length > 0 && " • "}
               {data.products.length > 0 &&
                 `${data.products.length} part${data.products.length === 1 ? "" : "s"}`}
@@ -276,6 +300,28 @@ export default function CategoryScreen({ route, navigation }: any) {
                 data.products.length === 0 &&
                 "No items yet"}
             </Text>
+
+            <Pressable
+              onPress={() => navigation.navigate("Search")}
+              accessibilityRole="search"
+              accessibilityLabel={`Search in ${title}`}
+              className="flex-row items-center bg-white rounded-full h-12 px-4 mt-4 active:bg-zinc-50"
+              style={{
+                shadowColor: "#18181b",
+                shadowOpacity: 0.08,
+                shadowRadius: 8,
+                shadowOffset: { width: 0, height: 3 },
+                elevation: 2,
+              }}
+            >
+              <Text className="text-base mr-2">🔍</Text>
+              <Text
+                className="text-zinc-400 text-base flex-1"
+                numberOfLines={1}
+              >
+                Search all parts
+              </Text>
+            </Pressable>
           </View>
         }
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
@@ -306,7 +352,9 @@ export default function CategoryScreen({ route, navigation }: any) {
             <View className="w-24 h-24 rounded-full bg-red-50 items-center justify-center mb-5">
               <Text className="text-5xl">📦</Text>
             </View>
-            <Text className="text-zinc-900 text-xl font-extrabold">Nothing here yet</Text>
+            <Text className="text-zinc-900 text-xl font-extrabold">
+              Nothing here yet
+            </Text>
             <Text className="text-zinc-500 text-center mt-2 leading-6">
               Pull down to refresh, or go back and try another category.
             </Text>
@@ -340,7 +388,9 @@ export default function CategoryScreen({ route, navigation }: any) {
           >
             <View className="flex-row items-center">
               <View className="min-w-[40px] h-10 px-3 rounded-full bg-red-600 items-center justify-center mr-3">
-                <Text className="text-white text-base font-extrabold">{cart.count}</Text>
+                <Text className="text-white text-base font-extrabold">
+                  {cart.count}
+                </Text>
               </View>
               <Text className="text-white font-bold text-base">View cart</Text>
             </View>

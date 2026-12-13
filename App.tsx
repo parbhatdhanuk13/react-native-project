@@ -6,6 +6,7 @@ import CartScreen from "./src/screens/CartScreen";
 import CheckoutScreen from "./src/screens/CheckoutScreen";
 import CategoryScreen from "./src/screens/CategoriesScreen";
 import { CartProvider } from "./src/contexts/CartContext";
+import SearchScreen from "./src/screens/SearchScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -29,6 +30,7 @@ export default function App() {
       />
       <Stack.Screen name="Cart" component={CartScreen} options={{ title: "Cart" }} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} options={{ title: "Checkout" }} />
+      <Stack.Screen name="Search" component={SearchScreen} options={{ headerShown: false }} />
     </Stack.Navigator>
     </NavigationContainer>
     </CartProvider>
