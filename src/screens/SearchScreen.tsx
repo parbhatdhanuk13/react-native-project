@@ -158,99 +158,131 @@ export default function SearchScreen({ navigation }: any) {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-zinc-100">
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: "#f4f4f5" }}
+      edges={["top", "left", "right"]}
+    >
       <StatusBar barStyle="dark-content" />
 
-      {/* Search bar row */}
-      <View className="flex-row items-center px-5 pt-3 pb-3" style={{ gap: 10 }}>
-        <Pressable
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          className="w-12 h-12 rounded-full bg-white items-center justify-center active:bg-zinc-50"
-          style={{
-            shadowColor: "#18181b",
-            shadowOpacity: 0.08,
-            shadowRadius: 8,
-            shadowOffset: { width: 0, height: 3 },
-            elevation: 2,
-          }}
-        >
-          <Text className="text-zinc-800 font-bold text-xl" style={{ marginTop: -2 }}>
-            ‹
-          </Text>
-        </Pressable>
-
-        <View
-          className="flex-1 flex-row items-center bg-white rounded-full h-12 px-4"
-          style={{
-            shadowColor: "#18181b",
-            shadowOpacity: 0.08,
-            shadowRadius: 8,
-            shadowOffset: { width: 0, height: 3 },
-            elevation: 2,
-          }}
-        >
-          <Text className="text-base mr-2">🔍</Text>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            onSubmitEditing={submitNow}
-            autoFocus
-            autoCorrect={false}
-            autoCapitalize="none"
-            returnKeyType="search"
-            placeholder="Search parts or code"
-            placeholderTextColor="#a1a1aa"
-            className="flex-1 text-base text-zinc-900"
-            style={{ height: 48 }}
-          />
-          {query.length > 0 && (
-            <Pressable
-              onPress={() => setQuery("")}
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-              hitSlop={10}
-              className="w-6 h-6 rounded-full bg-zinc-200 items-center justify-center"
+      {/* ─── FIXED HEADER (stays on screen while list scrolls) ─── */}
+      <View
+        style={{
+          flexShrink: 0,
+          backgroundColor: "#f4f4f5",
+          zIndex: 10,
+          shadowColor: "#18181b",
+          shadowOpacity: 0.04,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 4 },
+        }}
+      >
+        {/* Search bar row */}
+        <View className="flex-row items-center px-5 pt-3 pb-3" style={{ gap: 10 }}>
+          <Pressable
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            className="w-12 h-12 rounded-full bg-white items-center justify-center active:bg-zinc-50"
+            style={{
+              shadowColor: "#18181b",
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              shadowOffset: { width: 0, height: 3 },
+              elevation: 2,
+            }}
+          >
+            <Text
+              className="text-zinc-800 font-bold text-xl"
+              style={{ marginTop: -2 }}
             >
-              <Text className="text-zinc-600 text-xs font-bold">✕</Text>
-            </Pressable>
-          )}
+              ‹
+            </Text>
+          </Pressable>
+
+          <View
+            className="flex-1 flex-row items-center bg-white rounded-full h-12 px-4"
+            style={{
+              shadowColor: "#18181b",
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              shadowOffset: { width: 0, height: 3 },
+              elevation: 2,
+            }}
+          >
+            <Text className="text-base mr-2">🔍</Text>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              onSubmitEditing={submitNow}
+              autoFocus
+              autoCorrect={false}
+              autoCapitalize="none"
+              returnKeyType="search"
+              placeholder="Search parts or code"
+              placeholderTextColor="#a1a1aa"
+              className="flex-1 text-base text-zinc-900"
+              style={{ height: 48 }}
+            />
+            {query.length > 0 && (
+              <Pressable
+                onPress={() => setQuery("")}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                hitSlop={10}
+                className="w-6 h-6 rounded-full bg-zinc-200 items-center justify-center"
+              >
+                <Text className="text-zinc-600 text-xs font-bold">✕</Text>
+              </Pressable>
+            )}
+          </View>
+
+          <Pressable
+            onPress={openSheet}
+            accessibilityRole="button"
+            accessibilityLabel={`Filters${activeCount ? `, ${activeCount} active` : ""}`}
+            className="w-12 h-12 rounded-full bg-zinc-900 items-center justify-center active:bg-zinc-700"
+          >
+            <Text className="text-white text-lg">⚙︎</Text>
+            {activeCount > 0 && (
+              <View className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-600 items-center justify-center">
+                <Text className="text-white text-[11px] font-extrabold">
+                  {activeCount}
+                </Text>
+              </View>
+            )}
+          </Pressable>
         </View>
 
-        <Pressable
-          onPress={openSheet}
-          accessibilityRole="button"
-          accessibilityLabel={`Filters${activeCount ? `, ${activeCount} active` : ""}`}
-          className="w-12 h-12 rounded-full bg-zinc-900 items-center justify-center active:bg-zinc-700"
-        >
-          <Text className="text-white text-lg">⚙︎</Text>
-          {activeCount > 0 && (
-            <View className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-600 items-center justify-center">
-              <Text className="text-white text-[11px] font-extrabold">{activeCount}</Text>
-            </View>
-          )}
-        </Pressable>
+        {/* Active filter chips */}
+        {activeCount > 0 && (
+          <View className="flex-row flex-wrap px-5 pb-2" style={{ gap: 8 }}>
+            {filters.sort && (
+              <Chip
+                label={sortLabel(filters.sort)}
+                onRemove={() => setFilters({ ...filters, sort: null })}
+              />
+            )}
+            {!!filters.minPrice && (
+              <Chip
+                label={`From NPR ${Number(filters.minPrice).toLocaleString()}`}
+                onRemove={() => setFilters({ ...filters, minPrice: "" })}
+              />
+            )}
+            {!!filters.maxPrice && (
+              <Chip
+                label={`Up to NPR ${Number(filters.maxPrice).toLocaleString()}`}
+                onRemove={() => setFilters({ ...filters, maxPrice: "" })}
+              />
+            )}
+          </View>
+        )}
       </View>
 
-      {/* Active filter chips */}
-      {activeCount > 0 && (
-        <View className="flex-row flex-wrap px-5 pb-2" style={{ gap: 8 }}>
-          {filters.sort && (
-            <Chip label={sortLabel(filters.sort)} onRemove={() => setFilters({ ...filters, sort: null })} />
-          )}
-          {!!filters.minPrice && (
-            <Chip label={`From NPR ${Number(filters.minPrice).toLocaleString()}`} onRemove={() => setFilters({ ...filters, minPrice: "" })} />
-          )}
-          {!!filters.maxPrice && (
-            <Chip label={`Up to NPR ${Number(filters.maxPrice).toLocaleString()}`} onRemove={() => setFilters({ ...filters, maxPrice: "" })} />
-          )}
-        </View>
-      )}
-
+      {/* ─── SCROLLING LIST ─── */}
       <FlatList
+        style={{ flex: 1 }}
         data={data}
-        keyExtractor={(p,index) => `${p.code}-${index}`}
+        keyExtractor={(p, index) => `${p.code}-${index}`}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -267,49 +299,76 @@ export default function SearchScreen({ navigation }: any) {
             </View>
           ) : undefined
         }
-        renderItem={({ item }) => (
-          <View className="bg-white rounded-[28px] p-5 mb-4" style={CARD_SHADOW}>
-            <View className="self-start bg-zinc-100 rounded-full px-3 py-1 mb-3">
-              <Text className="text-zinc-600 text-xs font-semibold">Code {item.code}</Text>
-            </View>
-            <Text
-              className="text-lg font-bold text-zinc-900 leading-6"
-              style={{ letterSpacing: -0.2 }}
-              numberOfLines={2}
-            >
-              {item.name}
-            </Text>
-            <View className="flex-row items-end justify-between mt-5">
-              <View>
-                <Text className="text-xs text-zinc-400 font-medium">Price</Text>
-                <View className="flex-row items-baseline mt-0.5">
-                  <Text className="text-sm font-bold text-zinc-500 mr-1">NPR</Text>
-                  <Text className="text-2xl font-extrabold text-zinc-900" style={{ letterSpacing: -0.5 }}>
-                    {Number(item.price).toLocaleString()}
-                  </Text>
-                </View>
+        renderItem={({ item }) => {
+          const available = item.is_published === true;
+          return (
+            <View className="bg-white rounded-[28px] p-5 mb-4" style={CARD_SHADOW}>
+              <View className="self-start bg-zinc-100 rounded-full px-3 py-1 mb-3">
+                <Text className="text-zinc-600 text-xs font-semibold">
+                  Code {item.code}
+                </Text>
               </View>
-              <Pressable
-                onPress={() =>
-                  cart.add({
-                    code: item.code,
-                    name: item.name,
-                    price: Number(item.price),
-                    quantity: 1,
-                  })
-                }
-                accessibilityRole="button"
-                accessibilityLabel={`Add ${item.name} to cart`}
-                className="bg-red-600 h-12 pl-4 pr-6 rounded-full flex-row items-center active:bg-red-700"
+              <Text
+                className="text-lg font-bold text-zinc-900 leading-6"
+                style={{ letterSpacing: -0.2 }}
+                numberOfLines={2}
               >
-                <View className="w-6 h-6 rounded-full bg-white/25 items-center justify-center mr-2">
-                  <Text className="text-white font-bold text-base" style={{ marginTop: -1 }}>+</Text>
+                {item.name}
+              </Text>
+              <View className="flex-row items-end justify-between mt-5">
+                <View>
+                  <Text className="text-xs text-zinc-400 font-medium">Price</Text>
+                  <View className="flex-row items-baseline mt-0.5">
+                    <Text className="text-sm font-bold text-zinc-500 mr-1">NPR</Text>
+                    <Text
+                      className="text-2xl font-extrabold text-zinc-900"
+                      style={{ letterSpacing: -0.5 }}
+                    >
+                      {Number(item.price).toLocaleString()}
+                    </Text>
+                  </View>
                 </View>
-                <Text className="text-white font-bold text-base">Add to cart</Text>
-              </Pressable>
+
+                {available ? (
+                  <Pressable
+                    onPress={() =>
+                      cart.add({
+                        code: item.code,
+                        name: item.name,
+                        price: Number(item.price),
+                        quantity: 1,
+                      })
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel={`Add ${item.name} to cart`}
+                    className="bg-red-600 h-12 pl-4 pr-6 rounded-full flex-row items-center active:bg-red-700"
+                  >
+                    <View className="w-6 h-6 rounded-full bg-white/25 items-center justify-center mr-2">
+                      <Text
+                        className="text-white font-bold text-base"
+                        style={{ marginTop: -1 }}
+                      >
+                        +
+                      </Text>
+                    </View>
+                    <Text className="text-white font-bold text-base">Add to cart</Text>
+                  </Pressable>
+                ) : (
+                  <View
+                    className="bg-zinc-200 h-12 pl-4 pr-5 rounded-full flex-row items-center"
+                    accessibilityRole="text"
+                    accessibilityLabel={`${item.name} is publishing soon`}
+                  >
+                    <Text className="text-base mr-2">⏳</Text>
+                    <Text className="text-zinc-600 font-bold text-sm">
+                      Publishing soon
+                    </Text>
+                  </View>
+                )}
+              </View>
             </View>
-          </View>
-        )}
+          );
+        }}
         ListEmptyComponent={renderEmptyOrHint()}
       />
 
@@ -331,7 +390,9 @@ export default function SearchScreen({ navigation }: any) {
           >
             <View className="flex-row items-center">
               <View className="min-w-[40px] h-10 px-3 rounded-full bg-red-600 items-center justify-center mr-3">
-                <Text className="text-white text-base font-extrabold">{cart.count}</Text>
+                <Text className="text-white text-base font-extrabold">
+                  {cart.count}
+                </Text>
               </View>
               <Text className="text-white font-bold text-base">View cart</Text>
             </View>
@@ -343,7 +404,12 @@ export default function SearchScreen({ navigation }: any) {
       )}
 
       {/* Filter sheet */}
-      <Modal visible={sheetOpen} transparent animationType="slide" onRequestClose={() => setSheetOpen(false)}>
+      <Modal
+        visible={sheetOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setSheetOpen(false)}
+      >
         <KeyboardAvoidingView
           className="flex-1 justify-end"
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -353,13 +419,21 @@ export default function SearchScreen({ navigation }: any) {
             onPress={() => setSheetOpen(false)}
             accessibilityLabel="Close filters"
           />
-          <SafeAreaView edges={["bottom"]} className="bg-white rounded-t-[32px] px-5 pt-3">
+          <SafeAreaView
+            edges={["bottom"]}
+            className="bg-white rounded-t-[32px] px-5 pt-3"
+          >
             <View className="self-center w-10 h-1.5 rounded-full bg-zinc-200 mb-4" />
-            <Text className="text-2xl font-extrabold text-zinc-950 mb-5" style={{ letterSpacing: -0.5 }}>
+            <Text
+              className="text-2xl font-extrabold text-zinc-950 mb-5"
+              style={{ letterSpacing: -0.5 }}
+            >
               Filters
             </Text>
 
-            <Text className="text-sm font-semibold text-zinc-700 mb-3">Sort by</Text>
+            <Text className="text-sm font-semibold text-zinc-700 mb-3">
+              Sort by
+            </Text>
             <View className="flex-row flex-wrap mb-5" style={{ gap: 8 }}>
               {SORT_OPTIONS.map((o) => {
                 const on = draft.sort === o.value;
@@ -373,7 +447,11 @@ export default function SearchScreen({ navigation }: any) {
                       on ? "bg-red-600 border-red-600" : "bg-white border-zinc-200"
                     }`}
                   >
-                    <Text className={`font-semibold ${on ? "text-white" : "text-zinc-700"}`}>
+                    <Text
+                      className={`font-semibold ${
+                        on ? "text-white" : "text-zinc-700"
+                      }`}
+                    >
                       {o.label}
                     </Text>
                   </Pressable>
@@ -381,7 +459,9 @@ export default function SearchScreen({ navigation }: any) {
               })}
             </View>
 
-            <Text className="text-sm font-semibold text-zinc-700 mb-3">Price range (NPR)</Text>
+            <Text className="text-sm font-semibold text-zinc-700 mb-3">
+              Price range (NPR)
+            </Text>
             <View className="flex-row items-center mb-6" style={{ gap: 12 }}>
               <TextInput
                 value={draft.minPrice}

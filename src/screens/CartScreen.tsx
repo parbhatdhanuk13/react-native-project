@@ -26,7 +26,7 @@ export default function CartScreen({ navigation }: any) {
 
       <FlatList
         data={cart.items}
-        keyExtractor={(p,index) => `${p.code}-${index}`}
+        keyExtractor={(p, index) => `${p.code}-${index}`}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
         renderItem={({ item }) => (
@@ -40,10 +40,25 @@ export default function CartScreen({ navigation }: any) {
               elevation: 4,
             }}
           >
-            <View className="self-start bg-zinc-100 rounded-full px-3 py-1 mb-3">
-              <Text className="text-zinc-600 text-xs font-semibold">
-                Code {item.code}
-              </Text>
+            {/* Top row: code chip + remove button */}
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="bg-zinc-100 rounded-full px-3 py-1">
+                <Text className="text-zinc-600 text-xs font-semibold">
+                  Code {item.code}
+                </Text>
+              </View>
+
+              <Pressable
+                onPress={() => cart.remove(item.code)}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${item.name} from cart`}
+                hitSlop={10}
+                className="w-9 h-9 rounded-full bg-red-50 items-center justify-center active:bg-red-100"
+              >
+                <Text className="text-red-600 text-lg font-bold" style={{ marginTop: -1 }}>
+                  ✕
+                </Text>
+              </Pressable>
             </View>
 
             <Text

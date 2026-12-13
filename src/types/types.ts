@@ -15,6 +15,13 @@ export type Product = {
   default_code: string | null;
   barcode: string | null;
   parent_path: string;
+  type:string;
+  hs_code:string;
+  alternative_code:string;
+  is_published:boolean|null;
+  product_id:number;
+  product_tmpl_id:number;
+
 };
 
 export type CategoryDetail = {

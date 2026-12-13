@@ -34,7 +34,6 @@ function ChildRow({
       })}
       className="flex-row items-center p-3.5 mb-4 rounded-[28px]"
     >
-      {/* Count tile */}
       <View className="w-14 h-14 rounded-2xl bg-red-600 items-center justify-center mr-4">
         {hasParts ? (
           <>
@@ -81,6 +80,8 @@ function ProductCard({
   onAdd: () => void;
 }) {
   const price = Number(product.price);
+  const available = product.is_published === true;
+
   return (
     <View
       className="bg-white rounded-[28px] p-5 mb-4"
@@ -92,12 +93,6 @@ function ProductCard({
         elevation: 4,
       }}
     >
-      <View className="self-start bg-zinc-100 rounded-full px-3 py-1 mb-3">
-        <Text className="text-zinc-600 text-xs font-semibold">
-          Code {product.code}
-        </Text>
-      </View>
-
       <Text
         className="text-lg font-bold text-zinc-900 leading-6"
         style={{ letterSpacing: -0.2 }}
@@ -105,6 +100,15 @@ function ProductCard({
       >
         {product.name}
       </Text>
+
+      <View className="self-start bg-zinc-100 rounded-full px-3 py-1 mb-3">
+        <Text className="text-zinc-600 text-xs font-semibold">
+          Code: {product.code}
+        </Text>
+        <Text className="text-zinc-600 text-xs font-semibold">
+          Barcode: {product.barcode}
+        </Text>
+      </View>
 
       <View className="flex-row items-end justify-between mt-5">
         <View>
@@ -119,29 +123,43 @@ function ProductCard({
             </Text>
           </View>
         </View>
-        <Pressable
-          onPress={onAdd}
-          accessibilityRole="button"
-          accessibilityLabel={`Add ${product.name} to cart`}
-          className="bg-red-600 h-12 pl-4 pr-6 rounded-full flex-row items-center justify-center active:bg-red-700"
-          style={{
-            shadowColor: "#dc2626",
-            shadowOpacity: 0.3,
-            shadowRadius: 10,
-            shadowOffset: { width: 0, height: 5 },
-            elevation: 5,
-          }}
-        >
-          <View className="w-6 h-6 rounded-full bg-white/25 items-center justify-center mr-2">
-            <Text
-              className="text-white font-bold text-base"
-              style={{ marginTop: -1 }}
-            >
-              +
+
+        {available ? (
+          <Pressable
+            onPress={onAdd}
+            accessibilityRole="button"
+            accessibilityLabel={`Add ${product.name} to cart`}
+            className="bg-red-600 h-12 pl-4 pr-6 rounded-full flex-row items-center justify-center active:bg-red-700"
+            style={{
+              shadowColor: "#dc2626",
+              shadowOpacity: 0.3,
+              shadowRadius: 10,
+              shadowOffset: { width: 0, height: 5 },
+              elevation: 5,
+            }}
+          >
+            <View className="w-6 h-6 rounded-full bg-white/25 items-center justify-center mr-2">
+              <Text
+                className="text-white font-bold text-base"
+                style={{ marginTop: -1 }}
+              >
+                +
+              </Text>
+            </View>
+            <Text className="text-white font-bold text-base">Add to cart</Text>
+          </Pressable>
+        ) : (
+          <View
+            className="bg-zinc-200 h-12 pl-4 pr-5 rounded-full flex-row items-center justify-center"
+            accessibilityRole="text"
+            accessibilityLabel={`${product.name} is publishing soon`}
+          >
+            <Text className="text-base mr-2">⏳</Text>
+            <Text className="text-zinc-600 font-bold text-sm">
+              Publishing soon
             </Text>
           </View>
-          <Text className="text-white font-bold text-base">Add to cart</Text>
-        </Pressable>
+        )}
       </View>
     </View>
   );
@@ -202,9 +220,7 @@ export default function CategoryScreen({ route, navigation }: any) {
         <Text className="text-zinc-900 text-xl font-extrabold mb-2">
           Something went wrong
         </Text>
-        <Text className="text-zinc-500 text-center leading-6 mb-6">
-          {error}
-        </Text>
+        <Text className="text-zinc-500 text-center leading-6 mb-6">{error}</Text>
         <Pressable
           onPress={() => {
             setLoading(true);
@@ -228,84 +244,22 @@ export default function CategoryScreen({ route, navigation }: any) {
   ];
 
   return (
-    <SafeAreaView className="flex-1 bg-zinc-100">
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: "#f4f4f5" }}
+      edges={["top", "left", "right"]}
+    >
       <StatusBar style="dark" />
 
-      {/* Top bar */}
-      <View className="flex-row items-center justify-between px-5 pt-3 pb-2">
-        {navigation.canGoBack() ? (
-          <Pressable
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            className="w-11 h-11 rounded-full items-center justify-center bg-white active:bg-zinc-50"
-            style={{
-              shadowColor: "#18181b",
-              shadowOpacity: 0.08,
-              shadowRadius: 8,
-              shadowOffset: { width: 0, height: 3 },
-              elevation: 2,
-            }}
-          >
-            <Text
-              className="text-zinc-800 font-bold text-xl"
-              style={{ marginTop: -2 }}
-            >
-              ‹
-            </Text>
-          </Pressable>
-        ) : (
-          <View className="w-11 h-11" />
-        )}
-
-        <Pressable
-          onPress={() => navigation.navigate("Cart")}
-          accessibilityRole="button"
-          accessibilityLabel="Open cart"
-          className="bg-zinc-900 flex-row items-center h-11 pl-4 pr-2.5 rounded-full active:bg-zinc-700"
-        >
-          <Text className="text-white font-bold text-base mr-2">Cart</Text>
-          <View className="min-w-[24px] h-6 px-1.5 rounded-full bg-red-600 items-center justify-center">
-            <Text className="text-white text-xs font-extrabold">
-              {cart.count}
-            </Text>
-          </View>
-        </Pressable>
-      </View>
-
-      <FlatList
-        data={rows}
-        showsVerticalScrollIndicator={false}
-        keyExtractor={(row, index) =>
-          row.type === "child"
-            ? `c-${row.data.id}-${index}`
-            : `p-${row.data.code}-${index}`
-        }
-        ListHeaderComponent={
-          <View className="pt-3 pb-5">
-            <Text
-              className="text-[32px] font-extrabold text-zinc-950"
-              style={{ letterSpacing: -0.8, lineHeight: 38 }}
-              numberOfLines={2}
-            >
-              {title}
-            </Text>
-            <Text className="text-sm text-zinc-500 mt-1.5">
-              {data.children.length > 0 &&
-                `${data.children.length} subcategories`}
-              {data.children.length > 0 && data.products.length > 0 && " • "}
-              {data.products.length > 0 &&
-                `${data.products.length} part${data.products.length === 1 ? "" : "s"}`}
-              {data.children.length === 0 &&
-                data.products.length === 0 &&
-                "No items yet"}
-            </Text>
-
+      {/* ─── FIXED HEADER (stays on screen while list scrolls) ─── */}
+      <View style={{ flexShrink: 0 }}>
+        {/* Top bar */}
+        <View className="flex-row items-center justify-between px-5 pt-3 pb-2">
+          {navigation.canGoBack() ? (
             <Pressable
-              onPress={() => navigation.navigate("Search")}
-              accessibilityRole="search"
-              accessibilityLabel={`Search in ${title}`}
-              className="flex-row items-center bg-white rounded-full h-12 px-4 mt-4 active:bg-zinc-50"
+              onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              className="w-11 h-11 rounded-full items-center justify-center bg-white active:bg-zinc-50"
               style={{
                 shadowColor: "#18181b",
                 shadowOpacity: 0.08,
@@ -314,15 +268,85 @@ export default function CategoryScreen({ route, navigation }: any) {
                 elevation: 2,
               }}
             >
-              <Text className="text-base mr-2">🔍</Text>
               <Text
-                className="text-zinc-400 text-base flex-1"
-                numberOfLines={1}
+                className="text-zinc-800 font-bold text-xl"
+                style={{ marginTop: -2 }}
               >
-                Search all parts
+                ‹
               </Text>
             </Pressable>
-          </View>
+          ) : (
+            <View className="w-11 h-11" />
+          )}
+
+          <Pressable
+            onPress={() => navigation.navigate("Cart")}
+            accessibilityRole="button"
+            accessibilityLabel="Open cart"
+            className="bg-zinc-900 flex-row items-center h-11 pl-4 pr-2.5 rounded-full active:bg-zinc-700"
+          >
+            <Text className="text-white font-bold text-base mr-2">Cart</Text>
+            <View className="min-w-[24px] h-6 px-1.5 rounded-full bg-red-600 items-center justify-center">
+              <Text className="text-white text-xs font-extrabold">
+                {cart.count}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+
+        {/* Title + search bar */}
+        <View className="px-5 pt-3 pb-3">
+          <Text
+            className="text-[32px] font-extrabold text-zinc-950"
+            style={{ letterSpacing: -0.8, lineHeight: 38 }}
+            numberOfLines={2}
+          >
+            {title}
+          </Text>
+          <Text className="text-sm text-zinc-500 mt-1.5">
+            {data.children.length > 0 &&
+              `${data.children.length} subcategories`}
+            {data.children.length > 0 && data.products.length > 0 && " • "}
+            {data.products.length > 0 &&
+              `${data.products.length} part${data.products.length === 1 ? "" : "s"}`}
+            {data.children.length === 0 &&
+              data.products.length === 0 &&
+              "No items yet"}
+          </Text>
+
+          <Pressable
+            onPress={() => navigation.navigate("Search")}
+            accessibilityRole="search"
+            accessibilityLabel="Search all parts"
+            className="flex-row items-center bg-white rounded-full h-12 px-4 mt-4 active:bg-zinc-50"
+            style={{
+              shadowColor: "#18181b",
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              shadowOffset: { width: 0, height: 3 },
+              elevation: 2,
+            }}
+          >
+            <Text className="text-base mr-2">🔍</Text>
+            <Text
+              className="text-zinc-400 text-base flex-1"
+              numberOfLines={1}
+            >
+              Search all parts
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* ─── SCROLLING LIST ─── */}
+      <FlatList
+        style={{ flex: 1 }}
+        data={rows}
+        showsVerticalScrollIndicator={false}
+        keyExtractor={(row, index) =>
+          row.type === "child"
+            ? `c-${row.data.id}-${index}`
+            : `p-${row.data.code}-${index}`
         }
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
         renderItem={({ item }) =>
