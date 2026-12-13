@@ -12,6 +12,9 @@ import {
   StatusBar,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
+import * as FileSystem from "expo-file-system/legacy";
 import api from "../api/api";
 import { useCart } from "../contexts/CartContext";
 import { OrderResponse } from "../types/types";
@@ -24,6 +27,113 @@ const CARD_SHADOW = {
   elevation: 4,
 } as const;
 
+type ReceiptItem = { code: string; name: string; price: number; quantity: number };
+type ReceiptCustomer = { name: string; email: string; phone: string; note: string };
+
+const esc = (v: string) =>
+  String(v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const money = (n: number) => `NPR ${Number(n).toLocaleString()}`;
+
+function buildReceiptHtml(opts: {
+  orderNumber: string;
+  total: number;
+  date: string;
+  items: ReceiptItem[];
+  customer: ReceiptCustomer;
+}) {
+  const { orderNumber, total, date, items, customer } = opts;
+  const rows = items
+    .map(
+      (i, idx) => `
+      <tr>
+        <td class="c">${idx + 1}</td>
+        <td><div class="name">${esc(i.name)}</div><div class="code">Code: ${esc(i.code)}</div></td>
+        <td class="r">${money(i.price)}</td>
+        <td class="c">${i.quantity}</td>
+        <td class="r b">${money(i.price * i.quantity)}</td>
+      </tr>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #18181b; margin: 0; padding: 36px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #dc2626; padding-bottom: 18px; }
+  .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .sub { color: #71717a; font-size: 12px; margin-top: 4px; }
+  .title { text-align: right; }
+  .title h1 { margin: 0; font-size: 22px; color: #dc2626; }
+  .meta { margin-top: 22px; display: flex; gap: 16px; }
+  .box { flex: 1; background: #f4f4f5; border-radius: 12px; padding: 14px 16px; }
+  .label { font-size: 11px; color: #71717a; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+  .val { font-size: 14px; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; margin-top: 26px; }
+  th { text-align: left; font-size: 11px; color: #71717a; text-transform: uppercase; letter-spacing: 0.6px; padding: 10px 8px; border-bottom: 2px solid #e4e4e7; }
+  td { padding: 12px 8px; border-bottom: 1px solid #e4e4e7; font-size: 13px; vertical-align: top; }
+  .c { text-align: center; } .r { text-align: right; } .b { font-weight: 700; }
+  .name { font-weight: 600; } .code { color: #71717a; font-size: 11px; margin-top: 2px; }
+  .total { margin-top: 24px; padding-top: 16px; border-top: 2px solid #18181b; display: flex; justify-content: space-between; align-items: center; }
+  .total .l { font-size: 16px; font-weight: 700; color: #18181b; }
+  .total .a { font-size: 20px; font-weight: 800; color: #18181b; }
+  .note { margin-top: 22px; font-size: 13px; }
+  .foot { margin-top: 40px; text-align: center; color: #71717a; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="brand">Garage Parts</div>
+      <div class="sub">Engine parts store</div>
+    </div>
+    <div class="title">
+      <h1>ORDER RECEIPT</h1>
+      <div class="sub">Order ${esc(orderNumber)}</div>
+      <div class="sub">${esc(date)}</div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="box">
+      <div class="label">Customer</div>
+      <div class="val"><b>${esc(customer.name)}</b><br/>${esc(customer.email)}<br/>${esc(customer.phone)}</div>
+    </div>
+    <div class="box">
+      <div class="label">Order</div>
+      <div class="val"><b>${esc(orderNumber)}</b><br/>${items.length} ${items.length === 1 ? "part" : "parts"}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="c">#</th><th>Part</th><th class="r">Unit price</th><th class="c">Qty</th><th class="r">Amount</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+
+  <div class="total">
+    <div class="l">Total</div>
+    <div class="a">${money(total)}</div>
+  </div>
+
+  ${customer.note ? `<div class="note"><b>Note:</b> ${esc(customer.note)}</div>` : ""}
+
+  <div class="foot">Thank you for your order. Keep this receipt for future reference.</div>
+</body>
+</html>`;
+}
+
 export default function CheckoutScreen({ navigation }: any) {
   const cart = useCart();
   const [name, setName] = useState("");
@@ -32,8 +142,15 @@ export default function CheckoutScreen({ navigation }: any) {
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
   const [result, setResult] = useState<
-    | { type: "success"; order: OrderResponse }
+    | {
+        type: "success";
+        order: OrderResponse;
+        items: ReceiptItem[];
+        customer: ReceiptCustomer;
+        date: string;
+      }
     | { type: "error"; message: string }
     | null
   >(null);
@@ -52,8 +169,26 @@ export default function CheckoutScreen({ navigation }: any) {
       });
       if (!res.data.success) throw new Error(res.data.message ?? "Order failed");
       const order: OrderResponse = res.data.data;
+      // Keep a copy for the receipt, because the cart is cleared next
+      const items: ReceiptItem[] = cart.items.map((i) => ({
+        code: i.code,
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity,
+      }));
       cart.clear();
-      setResult({ type: "success", order });
+      setResult({
+        type: "success",
+        order,
+        items,
+        customer: {
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          note: note.trim(),
+        },
+        date: new Date().toLocaleString(),
+      });
     } catch (e: any) {
       setResult({
         type: "error",
@@ -63,6 +198,49 @@ export default function CheckoutScreen({ navigation }: any) {
       setLoading(false);
     }
   };
+
+const downloadReceipt = async () => {
+  if (result?.type !== "success") return;
+
+  setPdfLoading(true);
+  try {
+    const html = buildReceiptHtml({
+      orderNumber: String(result.order.orderNumber),
+      total: result.order.total,
+      date: result.date,
+      items: result.items,
+      customer: result.customer,
+    });
+
+    // Generate PDF as base64 (works on iOS + Android, avoids cache read issues)
+    const { base64 } = await Print.printToFileAsync({ html, base64: true });
+    if (!base64) throw new Error("No PDF data returned.");
+
+    // Write to the app's persistent document directory
+    const safeNumber = String(result.order.orderNumber).replace(/[^A-Za-z0-9_-]/g, "-");
+    const fileName = `Order-${safeNumber}.pdf`;
+    const destUri = `${FileSystem.documentDirectory}${fileName}`;
+
+    await FileSystem.writeAsStringAsync(destUri, base64, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+
+    // Open the share sheet
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(destUri, {
+        mimeType: "application/pdf",
+        UTI: "com.adobe.pdf",
+        dialogTitle: `Order ${result.order.orderNumber}`,
+      });
+    } else {
+      Alert.alert("Receipt saved", `Saved as ${fileName} in the app's files.`);
+    }
+  } catch (e: any) {
+    Alert.alert("Could not create PDF", e?.message ?? "Please try again.");
+  } finally {
+    setPdfLoading(false);
+  }
+};
 
   if (result?.type === "success") {
     const { order } = result;
@@ -92,7 +270,7 @@ export default function CheckoutScreen({ navigation }: any) {
               Order placed!
             </Text>
             <Text className="text-zinc-500 text-base text-center mt-2 leading-6 px-4">
-              Thank you{name.trim() ? `, ${name.trim()}` : ""}. We have received
+              Thank you{result.customer.name ? `, ${result.customer.name}` : ""}. We have received
               your order and will contact you soon.
             </Text>
           </View>
@@ -108,7 +286,7 @@ export default function CheckoutScreen({ navigation }: any) {
             <View className="flex-row items-center justify-between">
               <Text className="text-zinc-500 text-base">Phone</Text>
               <Text className="text-zinc-900 text-base font-semibold">
-                {phone.trim()}
+                {result.customer.phone}
               </Text>
             </View>
             <View className="h-px bg-zinc-100 my-4" />
@@ -125,6 +303,25 @@ export default function CheckoutScreen({ navigation }: any) {
         </View>
 
         <View className="px-5 pb-4">
+          <Pressable
+            onPress={downloadReceipt}
+            disabled={pdfLoading}
+            accessibilityRole="button"
+            accessibilityLabel="Download receipt as PDF"
+            accessibilityState={{ disabled: pdfLoading, busy: pdfLoading }}
+            className="h-16 rounded-full bg-white border-2 border-zinc-900 flex-row items-center justify-center mb-3 active:bg-zinc-100"
+          >
+            {pdfLoading ? (
+              <ActivityIndicator color="#18181b" />
+            ) : (
+              <>
+                <Text className="text-xl mr-2">📄</Text>
+                <Text className="text-zinc-900 font-bold text-lg">
+                  Download receipt (PDF)
+                </Text>
+              </>
+            )}
+          </Pressable>
           <Pressable
             onPress={() => navigation.popToTop()}
             accessibilityRole="button"
