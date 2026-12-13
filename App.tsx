@@ -2,8 +2,6 @@ import "./global.css";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Landing from "./src/screens/Landing";
-import CategoriesScreen from "./src/screens/CategoriesScreen";
-import ProductsScreen from "./src/screens/ProductsScreen";
 import CartScreen from "./src/screens/CartScreen";
 import CheckoutScreen from "./src/screens/CheckoutScreen";
 import CategoryScreen from "./src/screens/CategoriesScreen";
