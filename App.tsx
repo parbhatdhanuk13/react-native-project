@@ -1,19 +1,38 @@
 import "./global.css";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import BackScreen from "./src/screens/BackScreen";
-import FrontScreen from "./src/screens/FrontScreen";
-import DataScreen from "./src/screens/DataScreen";
+import Landing from "./src/screens/Landing";
+import CategoriesScreen from "./src/screens/CategoriesScreen";
+import ProductsScreen from "./src/screens/ProductsScreen";
+import CartScreen from "./src/screens/CartScreen";
+import CheckoutScreen from "./src/screens/CheckoutScreen";
+import CategoryScreen from "./src/screens/CategoriesScreen";
+import { CartProvider } from "./src/contexts/CartContext";
+
 const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
+     <CartProvider>
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Front">
-        <Stack.Screen name="Front" component={FrontScreen} />
-        <Stack.Screen name="Back" component={BackScreen} />
-        <Stack.Screen name="Data" component={DataScreen} />
-      </Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: "#f8fafc" },
+        headerTitleStyle: { color: "#0f172a", fontWeight: "bold" },
+        headerShadowVisible: false,
+        headerTintColor: "#f59e0b",
+      }}
+    >
+      <Stack.Screen name="Landing" component={Landing} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="Category"
+        component={CategoryScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen name="Cart" component={CartScreen} options={{ title: "Cart" }} />
+      <Stack.Screen name="Checkout" component={CheckoutScreen} options={{ title: "Checkout" }} />
+    </Stack.Navigator>
     </NavigationContainer>
+    </CartProvider>
   );
 }

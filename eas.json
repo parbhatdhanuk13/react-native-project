@@ -1,3 +1,25 @@
+// {
+//   "cli": {
+//     "version": ">= 28.2.0",
+//     "appVersionSource": "remote"
+//   },
+//   "build": {
+//     "development": {
+//       "developmentClient": true,
+//       "distribution": "internal"
+//     },
+//     "preview": {
+//       "distribution": "internal",
+//       "android": {
+//         "buildType": "apk"
+//       }
+//     },
+//     "production": {
+//       "autoIncrement": true
+//     }
+//   }
+// }
+
 {
   "cli": {
     "version": ">= 28.2.0",
@@ -6,16 +28,17 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_BASE_URL": "https://dms.paperbank.com.np" }
     },
     "preview": {
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      }
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_BASE_URL": "https://dms.paperbank.com.np" }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_BASE_URL": "https://dms.paperbank.com.np" }
     }
   }
 }
