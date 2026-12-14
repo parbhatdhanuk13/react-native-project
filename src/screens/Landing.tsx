@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
   Pressable,
   StatusBar,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import api from "../api/api";
 
 const FEATURES = [
   { icon: "📦", title: "10,000+", subtitle: "Parts in stock" },
@@ -23,6 +25,29 @@ const SOFT_SHADOW = {
 } as const;
 
 export default function Landing({ navigation }: any) {
+  const [rootId, setRootId] = useState<number | null>(null);
+  const [rootLoading, setRootLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await api.get("/root-category");
+        if (res.data.success && res.data.data?.id) {
+          setRootId(res.data.data.id);
+        }
+      } catch (error) {
+        console.warn("Failed to load root category:", error);
+      } finally {
+        setRootLoading(false);
+      }
+    })();
+  }, []);
+
+  const onViewAll = () => {
+    if (rootId == null) return;
+    navigation.navigate("Category", { categoryId: rootId });
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-zinc-100">
       <StatusBar barStyle="dark-content" />
@@ -34,7 +59,7 @@ export default function Landing({ navigation }: any) {
         <View className="px-5">
           {/* Brand */}
           <View className="flex-row items-center mt-4 mb-5">
-            <View
+            {/* <View
               className="w-12 h-12 rounded-2xl bg-red-600 items-center justify-center mr-3"
               style={{
                 shadowColor: "#dc2626",
@@ -45,11 +70,11 @@ export default function Landing({ navigation }: any) {
               }}
             >
               <Text className="text-2xl">⚙️</Text>
-            </View>
+            </View> */}
 
             <View>
               <Text
-                className="text-zinc-900 text-xl font-extrabold"
+                className="text-zinc-900 text-2xl font-extrabold"
                 style={{ letterSpacing: -0.4 }}
               >
                 Garage Parts
@@ -63,7 +88,7 @@ export default function Landing({ navigation }: any) {
             </View>
           </View>
 
-          {/* Hero (decorative) */}
+          {/* Hero */}
           <View
             pointerEvents="none"
             accessible={false}
@@ -117,7 +142,7 @@ export default function Landing({ navigation }: any) {
               className="text-zinc-950 text-[40px] font-extrabold"
               style={{ lineHeight: 46, letterSpacing: -1.2 }}
             >
-              Find any{"\n"}engine part.
+              Find any{"\n"}engine parts.
             </Text>
 
             <Text className="text-zinc-500 text-base mt-3 leading-6">
@@ -152,29 +177,51 @@ export default function Landing({ navigation }: any) {
           {/* CTA */}
           <View className="mt-8">
             <Pressable
-              onPress={() =>
-                navigation.navigate("Category", { categoryId: 27 })
-              }
+              onPress={onViewAll}
+              disabled={rootLoading || rootId == null}
               accessibilityRole="button"
               accessibilityLabel="View all parts"
-              className="bg-red-600 rounded-full h-16 pl-7 pr-2.5 flex-row items-center justify-between active:bg-red-700"
+              accessibilityState={{ disabled: rootLoading || rootId == null }}
+              className={`rounded-full h-16 pl-7 pr-2.5 flex-row items-center justify-between ${
+                rootLoading || rootId == null
+                  ? "bg-red-400"
+                  : "bg-red-600 active:bg-red-700"
+              }`}
               style={{
                 shadowColor: "#dc2626",
-                shadowOpacity: 0.35,
+                shadowOpacity: rootLoading || rootId == null ? 0 : 0.35,
                 shadowRadius: 14,
                 shadowOffset: { width: 0, height: 8 },
-                elevation: 8,
+                elevation: rootLoading || rootId == null ? 0 : 8,
               }}
             >
-              <Text className="text-white text-lg font-bold">
-                View all parts
-              </Text>
+              {rootLoading ? (
+                <View className="flex-row items-center">
+                  <ActivityIndicator color="#fff" />
+                  <Text className="text-white text-lg font-bold ml-3">
+                    Loading...
+                  </Text>
+                </View>
+              ) : (
+                <Text className="text-white text-lg font-bold">
+                  View all parts
+                </Text>
+              )}
               <View className="w-11 h-11 rounded-full bg-white items-center justify-center">
-                <Text className="text-red-600 text-xl font-bold" style={{ marginTop: -2 }}>
+                <Text
+                  className="text-red-600 text-xl font-bold"
+                  style={{ marginTop: -6 }}
+                >
                   →
                 </Text>
               </View>
             </Pressable>
+
+            {!rootLoading && rootId == null && (
+              <Text className="text-red-600 text-xs text-center mt-2">
+                Could not load categories. Pull to refresh or restart the app.
+              </Text>
+            )}
           </View>
 
           {/* Trust */}
