@@ -307,6 +307,9 @@ export default function SearchScreen({ navigation }: any) {
                 <Text className="text-zinc-600 text-xs font-semibold">
                   Code {item.code}
                 </Text>
+                  <Text className="text-zinc-600 text-xs font-semibold">
+                  Barcode: {item.barcode}
+                </Text>
               </View>
               <Text
                 className="text-lg font-bold text-zinc-900 leading-6"
