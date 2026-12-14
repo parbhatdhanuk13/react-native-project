@@ -9,16 +9,16 @@
       "developmentClient": true,
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_BASE_URL": "https://dms.paperbank.com.np" }
+      "env": { "EXPO_PUBLIC_BASE_URL": "https://demo.paperbank.com.np/mobileapp" }
     },
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_BASE_URL": "https://dms.paperbank.com.np" }
+      "env": { "EXPO_PUBLIC_BASE_URL": "https://demo.paperbank.com.np/mobileapp" }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_BASE_URL": "https://dms.paperbank.com.np" }
+      "env": { "EXPO_PUBLIC_BASE_URL": "https://demo.paperbank.com.np/mobileapp" }
     }
   }
 }
