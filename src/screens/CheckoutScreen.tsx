@@ -163,6 +163,21 @@ export default function CheckoutScreen({ navigation }: any) {
       Alert.alert("Missing info", "Name, email and phone are required.");
       return;
     }
+
+    if (name.trim().length > 30) {
+      Alert.alert("Name too long", "Name must be 30 characters or fewer.");
+      return;
+    }
+
+     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      Alert.alert(
+        "Invalid email",
+        "Please enter a valid email address (e.g. you@example.com)."
+      );
+      return;
+    }
+
     if (cart.items.length === 0) {
       Alert.alert("Empty cart", "Add at least one part before placing the order.");
       return;

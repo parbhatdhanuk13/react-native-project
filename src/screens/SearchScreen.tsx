@@ -97,15 +97,15 @@ export default function SearchScreen({ navigation }: any) {
     })();
   }, [debounced, hasQuery, filters, canSearch, retryKey]);
 
-  const openSheet = () => {
-    setDraft(filters);
-    setSheetOpen(true);
-  };
-  const applySheet = () => {
-    setFilters(draft);
-    setSheetOpen(false);
-  };
-  const numeric = (t: string) => t.replace(/[^0-9]/g, "");
+  // const openSheet = () => {
+  //   setDraft(filters);
+  //   setSheetOpen(true);
+  // };
+  // const applySheet = () => {
+  //   setFilters(draft);
+  //   setSheetOpen(false);
+  // };
+  // const numeric = (t: string) => t.replace(/[^0-9]/g, "");
 
   const submitNow = useCallback(() => setDebounced(query.trim()), [query]);
 
@@ -218,7 +218,7 @@ export default function SearchScreen({ navigation }: any) {
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
-              placeholder="Search parts or code"
+              placeholder="Search parts name or code"
               placeholderTextColor="#a1a1aa"
               className="flex-1 text-base text-zinc-900"
               style={{ height: 48 }}
@@ -236,7 +236,7 @@ export default function SearchScreen({ navigation }: any) {
             )}
           </View>
 
-          <Pressable
+          {/* <Pressable
             onPress={openSheet}
             accessibilityRole="button"
             accessibilityLabel={`Filters${activeCount ? `, ${activeCount} active` : ""}`}
@@ -250,7 +250,8 @@ export default function SearchScreen({ navigation }: any) {
                 </Text>
               </View>
             )}
-          </Pressable>
+          </Pressable> */}
+          
         </View>
 
         {/* Active filter chips */}
@@ -407,7 +408,7 @@ export default function SearchScreen({ navigation }: any) {
       )}
 
       {/* Filter sheet */}
-      <Modal
+      {/* <Modal
         visible={sheetOpen}
         transparent
         animationType="slide"
@@ -505,7 +506,8 @@ export default function SearchScreen({ navigation }: any) {
             </View>
           </SafeAreaView>
         </KeyboardAvoidingView>
-      </Modal>
+      </Modal> */}
+      
     </SafeAreaView>
   );
 }
